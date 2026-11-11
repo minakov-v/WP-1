@@ -199,7 +199,9 @@ button { background: none; border: none; cursor: pointer; font: inherit; color: 
 input, select, textarea { font: inherit; }
 
 a, button {
-  transition: all 300ms ease;
+  /* never `all`: GSAP drives opacity and transform on some of these,
+     and a transition on the same properties fights it frame by frame */
+  transition: color 300ms ease, background-color 300ms ease, border-color 300ms ease;
 }
 
 /* Visually hidden but readable by screen readers */
@@ -506,7 +508,11 @@ body.nav-open {
   flex-direction: column;
   backdrop-filter: blur(1.25cqw); /* 20/1600 */
   -webkit-backdrop-filter: blur(1.25cqw);
-  background: rgba(255, 255, 255, 0.1);
+  /* The fan overlaps at the edges, so this has to be opaque enough that the
+     card behind does not read through the one in front — at 10% white the
+     back card's heading showed straight through. The blur keeps the
+     backdrop pattern ghosting through, which is the look we wanted. */
+  background: rgba(18, 18, 18, 0.88);
   container-type: inline-size; /* own children scale relative to the CARD itself */
 }
 
@@ -1901,6 +1907,73 @@ body.nav-open {
 
 
 /* =============================================
+   SCROLL ANIMATION
+   ============================================= */
+
+/* Resting states for anything GSAP is about to bring in. They are scoped to
+   .has-anim, which the head script adds before first paint — so the elements
+   are already hidden when the page draws, and a reader on reduced motion
+   (no class) simply never sees any of this. */
+.has-anim [data-anim] {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.has-anim [data-anim='rise'] {
+  transform: translateY(24px);
+}
+
+/* No transform here, ever: .hero-cards is the ancestor of the sticky card
+   stack, and a transformed ancestor re-roots sticky and breaks it. */
+.has-anim [data-anim='fade'] {
+  transform: none;
+}
+
+/* Line-masked headings. The element is hidden until JS has split it, then
+   each line sits in its own overflow box and rides up from below. */
+.has-anim [data-anim='lines'] {
+  opacity: 0;
+  transform: none;
+}
+
+.anim-line {
+  display: block;
+  overflow: hidden;
+  /* room for descenders, taken straight back so layout does not shift */
+  padding-bottom: 0.09em;
+  margin-bottom: -0.09em;
+}
+
+.anim-line > span {
+  display: block;
+  will-change: transform;
+}
+
+/* Resting state for the scroll reveals. Listed by their own class rather
+   than as children of a container: .phases-grid also holds four decorative
+   1px lines that must not be moved or faded. */
+.has-anim .pain-subtitle,
+.has-anim .team-card,
+.has-anim .team-caption,
+.has-anim .reviews-row,
+.has-anim .faq-tabs,
+.has-anim .pain-card,
+.has-anim .team-feature,
+.has-anim .phases-check,
+.has-anim .phases-card,
+.has-anim .cf-row,
+.has-anim .cf-social-card {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* Set once the element has finished coming in, purely to drop the hint. */
+.has-anim [data-anim].is-in {
+  will-change: auto;
+}
+
+
+/* =============================================
    HOVER (non-touch devices only)
    ============================================= */
 
@@ -2021,6 +2094,17 @@ body.nav-open {
     /* --p is the scene progress (0 while the cards scroll in, 1 once the
        stack has landed); JS sets it on .hero-cards and it inherits here. */
     transform: rotate(calc(var(--rot, 0deg) * var(--p, 0)));
+    /* The stack ends up concentric, so a translucent card shows the two
+       behind it straight through its own text. Opaque, and no backdrop blur:
+       three stacked blurs recomposite on every scroll frame, which on its own
+       was enough to make scrolling stutter. */
+    background: #1b1b1b;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .hero-card .hc-header {
+    background: rgba(255, 255, 255, 0.04);
   }
 
   /* Same top for all three, so each one lands exactly on the last and the

@@ -216,3 +216,203 @@ if (projectCards.length || heroCards.length) {
   measureHeroSpan();
   update();
 }
+
+// =============================================
+// SCROLL ANIMATION — GSAP + ScrollTrigger
+// =============================================
+// All of it hangs off .has-anim, which the head script withholds on reduced
+// motion. Without the class the CSS never hides anything, so that reader just
+// gets a static page rather than one stuck mid-reveal.
+const animOn =
+  document.documentElement.classList.contains('has-anim') && window.gsap && window.ScrollTrigger;
+
+if (animOn) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  const markIn = (el) => el && el.classList.add('is-in');
+
+  // --- split a heading into per-line masks --------------------------------
+  // Each line gets an overflow box with the text inside it, so the line can
+  // ride up from under its own edge. Words keep any non-breaking space they
+  // came with: we split on the plain space only, never on s, which would
+  // also match   and let "doesn't look" wrap after all.
+  function splitLines(el) {
+    const source = el.dataset.text || el.textContent;
+    el.dataset.text = source;
+
+    el.innerHTML = source
+      .split(' ')
+      .map((w) => '<span class="aw">' + w + '</span>')
+      .join(' ');
+
+    const lines = [];
+    let top = null;
+    el.querySelectorAll('.aw').forEach((w) => {
+      const t = Math.round(w.offsetTop);
+      if (t !== top) { lines.push([]); top = t; }
+      lines[lines.length - 1].push(w.textContent);
+    });
+
+    el.innerHTML = lines
+      .map((words) => '<span class="anim-line"><span>' + words.join(' ') + '</span></span>')
+      // joined with a space so textContent still reads as a sentence —
+      // the line boxes are blocks, so it renders nothing
+      .join(' ');
+
+    // The resting offset is set here rather than in the stylesheet. A CSS
+    // rule keyed off a class would be switched off the moment that class
+    // lands, leaving gsap to read transform:none and tween 0 -> 0.
+    const inner = el.querySelectorAll('.anim-line > span');
+    gsap.set(inner, { yPercent: 110 });
+    return inner;
+  }
+
+  // Build every heading up front, then reveal it when it arrives. The element
+  // is only un-hidden after splitting, so the un-split text never flashes.
+  const headings = [];
+  document.querySelectorAll('[data-anim="lines"]').forEach((el) => {
+    headings.push({ el, inner: splitLines(el) });
+    gsap.set(el, { opacity: 1 });
+  });
+
+  // Re-split on width changes: the line breaks move, and stale line boxes
+  // would cut the text in the wrong places.
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    headings.forEach((h) => {
+      const wasIn = h.el.classList.contains('is-in');
+      h.inner = splitLines(h.el);
+      if (wasIn) gsap.set(h.inner, { yPercent: 0 });
+    });
+    ScrollTrigger.refresh();
+  });
+
+  const riseLines = (h, delay = 0) =>
+    gsap.to(h.inner, {
+      yPercent: 0,
+      duration: 1,
+      ease: 'power3.out',
+      stagger: 0.09,
+      delay,
+      // after, never onStart: .is-in only drops the will-change hint now,
+      // but anything that touches transform mid-tween poisons the start value
+      onComplete: () => markIn(h.el),
+    });
+
+  // Hero intro, on load rather than on scroll — it is already in view.
+  const hero = headings.find((h) => h.el.classList.contains('hero-title'));
+  const intro = gsap.timeline({ defaults: { duration: 0.9, ease: 'power3.out' } });
+  if (hero) intro.add(riseLines(hero), 0);
+  intro
+    .to('.hero-subtitle', { opacity: 1, y: 0, onComplete() { markIn(this.targets()[0]); } }, 0.35)
+    // opacity only: see the note in the stylesheet about transforms and sticky
+    .to('.hero-cards', { opacity: 1, duration: 1.1, onComplete() { markIn(this.targets()[0]); } }, 0.55);
+
+  // --- generic scroll reveals -------------------------------------------
+  // Each entry is [container, item selector]. A null item selector reveals
+  // the container itself; otherwise its matching descendants cascade. The
+  // selector is explicit so sibling decorations are never swept in.
+  const reveal = (targets, stagger) =>
+    gsap.to(targets, {
+      opacity: 1,
+      y: 0,
+      duration: 0.9,
+      ease: 'power3.out',
+      stagger,
+      onComplete() { this.targets().forEach(markIn); },
+    });
+
+  [
+    ['.pain-subtitle', null],
+    ['.pain-grid', '.pain-card'],
+    ['.team-card', null],
+    ['.team-caption', null],
+    ['.team-grid', '.team-feature'],
+    ['.phases-checks', '.phases-check'],
+    ['.phases-grid', '.phases-card'],
+    ['.reviews-row', null],
+    ['.faq-tabs', null],
+    ['.contact-form', '.cf-row'],
+    ['.cf-socials', '.cf-social-card'],
+  ].forEach(([sel, itemSel]) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const targets = itemSel ? el.querySelectorAll(itemSel) : el;
+    if (itemSel && !targets.length) return;
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => reveal(targets, itemSel ? 0.1 : 0),
+    });
+  });
+
+  // Every other heading rides up as it scrolls into view.
+  headings
+    .filter((h) => h !== hero)
+    .forEach((h) => {
+      ScrollTrigger.create({
+        trigger: h.el,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => riseLines(h),
+      });
+    });
+
+  // The giant footer mark rides up into place, landing on the 20% the
+  // stylesheet gives it exactly when the page bottom reaches the viewport
+  // bottom — so where it ends up is where it has always sat.
+  const giant = document.querySelector('.footer-giant');
+  if (giant) {
+    // Sits lower than it belongs and rises into place, landing on the
+    // translateY(20%) the stylesheet gives it exactly as the page bottom
+    // meets the viewport bottom. scrub ties it to the scrollbar, so going
+    // back up pushes it down again.
+    //
+    // The range is the last 300px of the page rather than the footer's whole
+    // pass. Spread over the footer (569px) the same travel worked out to
+    // about 18% of the scroll — the mark drifted along with everything else
+    // and read as standing still. Over 300px it covers nearly half, which is
+    // what makes the movement its own rather than just the page scrolling.
+    //
+    // Travel is capped so the mark never starts below the viewport: measured
+    // in px from a function, since this is an inline SVG sized by its viewBox
+    // and at init gsap read a height twice the real one.
+    // Starts below its place and rises into it, so it climbs faster than the
+    // page rather than lagging behind it. The range is short on purpose: a
+    // downward offset pushes the mark past the bottom edge, and it already
+    // sits at the very end of the page, so a long range would spend most of
+    // itself out of sight. 110/0.5 keeps the whole climb inside the window
+    // where the mark is actually on screen.
+    const RANGE = 110;
+    const travel = () => RANGE * 0.5;
+
+    gsap.fromTo(
+      giant,
+      { y: () => giant.offsetHeight * 0.2 + travel() },
+      {
+        y: () => giant.offsetHeight * 0.2,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.site-footer',
+          start: () => ScrollTrigger.maxScroll(window) - RANGE,
+          end: () => ScrollTrigger.maxScroll(window),
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      }
+    );
+  }
+
+  // Backdrop drifts closer as the hero scrolls past. Desktop only — on mobile
+  // that image is sticky for the card scene and must not be scaled.
+  gsap.matchMedia().add('(min-width: 768px)', () => {
+    gsap.to('.hero-bg-img', {
+      scale: 1.12,
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+    });
+  });
+}

@@ -9,6 +9,16 @@
 
   <link rel="icon" type="image/svg+xml" href="images/32.svg" />
 
+  <!-- Flag the animated build before first paint, so the CSS can hide what is
+       about to animate in. Without it the elements would flash at full opacity
+       until main.js runs. Reduced motion never gets the class, so everything
+       stays visible and static. -->
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('has-anim');
+    }
+  </script>
+
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Pinxit — Premium WordPress Redesign & Development Studio" />
   <meta property="og:description" content="Pinxit redesigns and rebuilds WordPress sites for brands that want to stop looking like a template. Custom design, clean code, fast performance — no page builders." />
@@ -57,10 +67,10 @@
       <section class="hero">
         <img src="images/hero-bg.webp" alt="" class="hero-bg-img" aria-hidden="true" loading="eager" />
         <div class="container hero-inner">
-          <h1 class="h1 hero-title">A WordPress site that doesn't&nbsp;look like WordPress</h1>
-          <p class="subtitle hero-subtitle">Premium design and clean code on the CMS your team already knows. We redesign and rebuild WordPress sites for brands that want to stop looking like a template.</p>
+          <h1 class="h1 hero-title" data-anim="lines">A WordPress site that doesn't&nbsp;look like WordPress</h1>
+          <p class="subtitle hero-subtitle" data-anim="rise">Premium design and clean code on the CMS your team already knows. We redesign and rebuild WordPress sites for brands that want to stop looking like a template.</p>
 
-          <div class="hero-cards" aria-hidden="true">
+          <div class="hero-cards" aria-hidden="true" data-anim="fade">
 
             <div class="hero-card hero-card--design">
               <div class="hc-header">Custom Design</div>
@@ -92,7 +102,7 @@
         <div class="container pain-inner">
 
           <div class="pain-header">
-            <h2 class="h2 pain-title">Built for brands that outgrew their template</h2>
+            <h2 class="h2 pain-title" data-anim="lines">Built for brands that outgrew their template</h2>
             <p class="subtitle pain-subtitle">If any of this sounds familiar, we should talk.</p>
           </div>
 
@@ -135,7 +145,7 @@
       <section class="team">
         <div class="container team-inner">
 
-          <h2 class="h2 team-title">One team, full stack.</h2>
+          <h2 class="h2 team-title" data-anim="lines">One team, full stack.</h2>
 
           <div class="team-card">
             <img src="images/team-bg.webp" alt="" class="team-card-bg" aria-hidden="true" loading="lazy" />
@@ -259,7 +269,7 @@
         <div class="container phases-inner">
 
           <div class="phases-header">
-            <h2 class="h2 phases-title">Three phases. No surprises.</h2>
+            <h2 class="h2 phases-title" data-anim="lines">Three phases. No surprises.</h2>
             <div class="phases-checks">
               <div class="phases-check">
                 <span class="phases-check-icon">
@@ -339,7 +349,7 @@
       <section class="projects">
         <div class="container projects-inner">
 
-          <h2 class="h2 projects-title">Recent projects</h2>
+          <h2 class="h2 projects-title" data-anim="lines">Recent projects</h2>
 
           <div class="projects-stack">
 
@@ -535,7 +545,7 @@
         <div class="container faq-inner">
 
           <div class="faq-left">
-            <h2 class="h2 faq-title">Common questions.</h2>
+            <h2 class="h2 faq-title" data-anim="lines">Common questions.</h2>
 
             <div class="faq-contact">
               <div class="faq-contact-photo">
@@ -882,6 +892,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
