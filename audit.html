@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Website Audit — Pinxit</title>
+  <meta name="description" content="A free, instant audit covering performance, SEO, accessibility, and best practices. No signup required to see your basic report." />
+  <link rel="canonical" href="https://minakov-v.github.io/WP-1/audit.html" />
+
+  <link rel="icon" type="image/svg+xml" href="images/32.svg" />
+
+  <!-- Flag the animated build before first paint, so the CSS can hide what is
+       about to animate in. Without it the elements would flash at full opacity
+       until main.js runs. Reduced motion never gets the class, so everything
+       stays visible and static. -->
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('has-anim');
+    }
+  </script>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Website Audit — Pinxit" />
+  <meta property="og:description" content="A free, instant audit covering performance, SEO, accessibility, and best practices. No signup required to see your basic report." />
+  <meta property="og:url" content="https://minakov-v.github.io/WP-1/audit.html" />
+  <meta property="og:image" content="https://minakov-v.github.io/WP-1/images/hero-bg.webp" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free Website Audit — Pinxit" />
+  <meta name="twitter:description" content="A free, instant audit covering performance, SEO, accessibility, and best practices. No signup required to see your basic report." />
+  <meta name="twitter:image" content="https://minakov-v.github.io/WP-1/images/hero-bg.webp" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/audit.css" />
+</head>
+<body class="page-audit">
+
+  <div class="page-wrapper">
+
+    <nav class="site-nav">
+      <div class="nav-inner container">
+        <a href="./" class="nav-logo" aria-label="Pinxit — home">
+          <img src="images/logo.svg" alt="Pinxit" width="75" height="24" loading="lazy" />
+        </a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <div class="nav-menu" id="nav-menu">
+        <nav class="nav-menu-links" aria-label="Main menu">
+          <a href="./">Home</a>
+          <a href="#">Portfolio</a>
+          <a href="#">About Us</a>
+          <a href="#">How it works</a>
+          <a href="#">Career</a>
+          <a href="#">Awards</a>
+          <a href="#">Testimonials</a>
+          <a href="./#contact">Contact Us</a>
+        </nav>
+      </div>
+    </nav>
+
+    <main class="main-wrapper">
+
+      <!-- 1. Hero -->
+      <section class="hero audit-hero">
+        <div class="audit-hero-frame">
+          <img src="images/audit/hero-bg.jpg" alt="" class="hero-bg-img" aria-hidden="true" />
+          <div class="container audit-hero-inner">
+
+            <div class="audit-hero-text">
+              <h1 class="h1 hero-title" data-anim="lines">See what's slowing your website down —&nbsp;in 60 seconds.</h1>
+              <p class="subtitle hero-subtitle" data-anim="rise">A free, instant audit covering performance, SEO, accessibility, and best practices. <br class="audit-br" />No signup required to see your basic report.</p>
+            </div>
+
+            <form class="audit-hero-form" id="audit-form">
+              <div class="audit-hero-row">
+                <label for="audit-url" class="sr-only">Website address</label>
+                <input type="text" inputmode="url" id="audit-url" name="url" class="audit-input" spellcheck="false" autocapitalize="off" placeholder="https://yoursite.com" autocomplete="url" required />
+                <button type="submit" class="faq-cta-btn">Run audit</button>
+              </div>
+              <p class="audit-hero-note">
+                <img src="images/audit/dot.svg" alt="" aria-hidden="true" />
+                Powered by Google PageSpeed Insights. No credit card. No signup for the basic report.
+              </p>
+            </form>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Report: filled by js/audit.js after "Run audit" -->
+      <section class="results" id="results" aria-labelledby="results-title" hidden>
+        <div class="container results-inner">
+
+          <div class="results-head">
+            <h2 class="h2 results-title" id="results-title">Your report.</h2>
+            <p class="results-status" id="results-status" role="status"></p>
+          </div>
+
+          <div class="results-body" id="results-body" hidden>
+            <div class="results-tabs" role="group" aria-label="Device">
+              <button type="button" class="results-tab" data-strategy="mobile" aria-pressed="true">Mobile</button>
+              <button type="button" class="results-tab" data-strategy="desktop" aria-pressed="false">Desktop</button>
+            </div>
+            <ul class="results-scores" id="results-scores"></ul>
+            <div class="results-card">
+              <h3 class="results-label">Top issues</h3>
+              <ul class="results-issues" id="results-issues"></ul>
+            </div>
+            <a class="faq-cta-btn results-full" id="results-full" target="_blank" rel="noopener">Open full report</a>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 2. Four checks -->
+      <section class="checks">
+        <div class="container checks-inner">
+
+          <div class="checks-head">
+            <h2 class="h2 checks-title" data-anim="lines">Four checks. One report.</h2>
+            <p class="subtitle checks-sub" data-reveal>We go deep into the technical foundations that determine your search ranking and user experience.</p>
+          </div>
+
+          <div class="checks-slider" data-reveal="group">
+            <div class="swiper checks-swiper" id="checks-swiper">
+              <ul class="swiper-wrapper">
+                <li class="swiper-slide chk-slide" data-reveal-item>
+                  <div class="chk-art chk-art--1" aria-hidden="true">
+                    <div class="chk-glass chk-glass--perf">
+                      <div class="chk-card">
+                        <div class="chk-row chk-row--between"><b class="chk-label">Performance</b><span class="chk-badge">↑ +24</span></div>
+                        <div class="chk-score"><b>99</b><span>/100</span></div>
+                        <div class="chk-metrics">
+                          <div class="chk-row chk-row--between"><span>First Contentful Paint</span><em>0.4s</em></div>
+                          <div class="chk-row chk-row--between"><span>Largest Contentful Paint</span><em>0.9s</em></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="chk-text">
+                    <h3 class="chk-name">Performance</h3>
+                    <p class="chk-desc">Core Web Vitals, Lighthouse score, load time, and biggest blockers including images, fonts, and unused code.</p>
+                  </div>
+                </li>
+                <li class="swiper-slide chk-slide" data-reveal-item>
+                  <div class="chk-art chk-art--2" aria-hidden="true">
+                    <div class="chk-glass chk-glass--side">
+                      <div class="chk-card chk-card--seo">
+                        <b class="chk-heading">How to Rank #1 on Goo...</b>
+                        <p class="chk-meta">Meta descriptions, title tags, and structured data help search engines understand your content and...</p>
+                        <div class="chk-bars"><i></i><i></i></div>
+                        <hr />
+                        <div class="chk-row chk-status"><span class="chk-icon chk-icon--grey"><img src="images/audit/loader.svg" alt="" class="" /></span>Indexing...</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="chk-text">
+                    <h3 class="chk-name">SEO</h3>
+                    <p class="chk-desc">Title tags, meta descriptions, sitemap, robots.txt, schema, broken links, and mobile-friendliness.</p>
+                  </div>
+                </li>
+                <li class="swiper-slide chk-slide" data-reveal-item>
+                  <div class="chk-art chk-art--3" aria-hidden="true">
+                    <div class="chk-glass chk-glass--side">
+                      <div class="chk-card chk-card--a11y">
+                        <b class="chk-heading">Color Contrast Check</b>
+                        <div class="chk-row chk-contrast"><i></i><i></i><span class="chk-ratio">Ratio: 15.4:1 <img src="images/audit/check-green.svg" alt="" class="" /></span></div>
+                        <p class="chk-note">Text meets WCAG AA and AAA standards for normal and large text.</p>
+                        <div class="chk-bars chk-bars--light"><i></i><i></i></div>
+                        <hr />
+                        <div class="chk-row chk-status"><img src="images/audit/dot-green.svg" alt="" class="chk-dot" />Scanning...</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="chk-text">
+                    <h3 class="chk-name">Accessibility</h3>
+                    <p class="chk-desc">WCAG basics: color contrast, missing alt text, keyboard navigation, and proper ARIA labeling.</p>
+                  </div>
+                </li>
+                <li class="swiper-slide chk-slide" data-reveal-item>
+                  <div class="chk-art chk-art--3" aria-hidden="true">
+                    <div class="chk-glass chk-glass--top">
+                      <div class="chk-card chk-card--item">
+                        <div class="chk-row chk-item"><span class="chk-icon chk-icon--green"><img src="images/audit/lock.svg" alt="" class="" /></span><b>HTTPS Enabled</b></div>
+                        <p class="chk-small">All connections secure. Certificate valid.</p>
+                      </div>
+                    </div>
+                    <div class="chk-glass chk-glass--mid">
+                      <div class="chk-card chk-card--item chk-card--tall">
+                        <div class="chk-row chk-item"><span class="chk-icon chk-icon--blue"><img src="images/audit/image.svg" alt="" class="" /></span><b>Modern Image Formats</b></div>
+                        <p class="chk-small">WebP and AVIF serving enabled. Average savings: 45% file size reduction.</p>
+                        <div class="chk-progress">
+                          <div class="chk-row chk-row--between"><span>Compression</span><em>45%</em></div>
+                          <i></i>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="chk-glass chk-glass--bottom">
+                      <div class="chk-card chk-card--item">
+                        <div class="chk-row chk-item"><span class="chk-icon chk-icon--amber"><img src="images/audit/check-amber.svg" alt="" class="" /></span><b>No Deprecated APIs</b></div>
+                        <p class="chk-small">All APIs current. No console warnings detected.</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="chk-text">
+                    <h3 class="chk-name">Best Practices</h3>
+                    <p class="chk-desc">HTTPS security, modern image formats, deprecated APIs, and critical console errors.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="checks-nav" data-reveal>
+            <button type="button" class="checks-arrow checks-arrow--prev" aria-label="Previous check"><img src="images/audit/next.svg" alt="" class="" /></button>
+            <button type="button" class="checks-arrow checks-arrow--next" aria-label="Next check"><img src="images/audit/next.svg" alt="" class="" /></button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. Three steps -->
+      <section class="steps">
+        <div class="steps-row">
+          <div class="container steps-inner">
+
+            <div class="steps-copy">
+              <h2 class="h2 steps-title" data-anim="lines">From URL to insights in three steps.</h2>
+              <ol class="steps-list" data-reveal="group">
+              <li class="steps-item" data-reveal-item>
+                <span class="steps-icon"><img src="images/audit/globe.svg" alt="" /></span>
+                <div>
+                  <h3 class="steps-name">Enter your URL.</h3>
+                </div>
+              </li>
+              <li class="steps-item is-active" data-reveal-item>
+                <span class="steps-icon"><img src="images/audit/search.svg" alt="" /></span>
+                <div>
+                  <h3 class="steps-name">We scan your site.</h3>
+                  <p class="steps-desc">Real-time performance, SEO, and accessibility analysis. Takes about 60 seconds for desktop and mobile.</p>
+                </div>
+              </li>
+              <li class="steps-item" data-reveal-item>
+                <span class="steps-icon"><img src="images/audit/file-text.svg" alt="" /></span>
+                <div>
+                  <h3 class="steps-name">Read your report.</h3>
+                </div>
+              </li>
+              </ol>
+            </div>
+
+            <div class="steps-media">
+              <img src="images/audit/dashboard.jpg" alt="Audit report on a monitor: performance 87, accessibility 64 and SEO 92 out of 100, with top issues and recommended actions" width="1496" height="1496" loading="lazy" />
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. What you'll see -->
+      <section class="see">
+        <div class="see-head container">
+          <h2 class="h2 see-title" data-anim="lines" data-muted="see.">Here's what&nbsp;you'll&nbsp;<span class="is-muted">see.</span></h2>
+          <p class="see-intro" data-reveal>We go deep into the technical foundations that determine your search ranking and user experience.</p>
+        </div>
+
+        <div class="see-body container">
+          <div data-reveal>
+            <p class="see-lead">Your audit breaks down every <strong>performance metric</strong> — from load speed and <strong>SEO signals</strong> to accessibility and best practices.</p>
+            <ul class="see-legend">
+              <li>After optimization</li>
+              <li>Before optimization</li>
+            </ul>
+          </div>
+
+          <figure class="see-figure" data-reveal>
+            <div class="see-chart" role="img" aria-label="SEO audit score: 82% after optimization against 20% before">
+              <span class="see-axis">SEO Audit Score</span>
+              <div class="see-plot">
+                <img class="see-ticks" src="images/audit/chart-ticks.svg" alt="" />
+                <div class="see-cols">
+                  <div class="see-col see-col--after">
+                    <span class="see-value">82%</span>
+                    <img class="see-whisker" src="images/audit/whisker-orange.svg" alt="" />
+                    <span class="see-bar"></span>
+                  </div>
+                  <div class="see-col see-col--before">
+                    <span class="see-value">20%</span>
+                    <img class="see-whisker" src="images/audit/whisker-grey.svg" alt="" />
+                    <span class="see-bar"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="see-caption">Before vs. After Optimization</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 5. Built by the team -->
+      <section class="studio">
+        <img src="images/audit/team-bg.jpg" alt="" class="studio-bg" aria-hidden="true" loading="lazy" />
+
+        <div class="studio-row studio-row--top">
+          <p class="studio-story" data-reveal>Built by the team behind Pinxit.<br />Most audit tools either inflate your scores to make you feel good, or hide the real issues behind a paywall. We built this because we run the same checks on every client project — and decided to make them free.</p>
+        </div>
+
+        <div class="studio-row studio-row--bottom">
+          <div class="studio-pitch" data-reveal>
+            <p class="studio-lead">Pinxit is a design and development studio building premium websites on WordPress, Webflow, and Next.js.</p>
+            <a href="./#projects" class="faq-cta-btn studio-btn">See our work <img src="images/audit/arrow.svg" alt="" /></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Services -->
+      <section class="services">
+        <div class="container services-inner">
+          <article class="service" data-reveal>
+            <div class="service-copy">
+              <div>
+                <h2 class="h2 service-title">Speed Optimization</h2>
+                <p class="service-text">We fix what the audit found and improve the performance issues holding your site back. From heavy assets and inefficient code to slow-loading resources, we handle the technical heavy lifting to make your existing site dramatically faster — without changing what already works.</p>
+              </div>
+              <a href="./#contact" class="faq-cta-btn service-btn">Learn more <img src="images/audit/arrow-lg.svg" alt="" /></a>
+              <ul class="service-list">
+                <li>Faster load times</li>
+                <li>Optimized code and assets</li>
+                <li>Improved Core Web Vitals</li>
+              </ul>
+            </div>
+            <div class="service-media">
+              <img src="images/audit/service-speed.jpg" alt="Musician portfolio website on a laptop" width="1500" height="1560" loading="lazy" />
+            </div>
+          </article>
+          <article class="service service--flip" data-reveal>
+            <div class="service-copy">
+              <div>
+                <h2 class="h2 service-title">Full Redesign</h2>
+                <p class="service-text">Start fresh with a premium rebuild designed around your brand, users, and business goals. We create a completely new digital experience with performance, scalability, and a strong foundation built into the design system from day one.</p>
+              </div>
+              <a href="./#projects" class="faq-cta-btn service-btn">See our work <img src="images/audit/arrow-lg.svg" alt="" /></a>
+              <ul class="service-list">
+                <li>Premium custom design</li>
+                <li>Performance-first foundation</li>
+                <li>Built to scale</li>
+              </ul>
+            </div>
+            <div class="service-media">
+              <img src="images/audit/service-redesign.jpg" alt="Construction materials company website on a laptop" width="1500" height="1560" loading="lazy" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. Full report -->
+      <section class="report">
+        <img src="images/audit/report-bg.png" alt="" class="report-bg" aria-hidden="true" loading="lazy" />
+        <div class="container report-inner">
+
+          <div class="report-head">
+            <p class="report-kicker" data-reveal>Want the full report?</p>
+            <h2 class="h2 report-title">
+              <span data-anim="lines">Get the comprehensive PDF</span>
+              <span data-anim="lines">with prioritized technical fixes</span>
+              <span data-anim="lines">delivered to your inbox.</span>
+            </h2>
+          </div>
+
+          <form class="report-form" id="report-form" data-reveal>
+            <div class="report-row">
+              <label for="report-email" class="sr-only">Email address</label>
+              <input type="email" id="report-email" class="audit-input report-input" placeholder="Enter your email address" autocomplete="email" required />
+              <button type="submit" class="faq-cta-btn report-btn">Email me the PDF</button>
+            </div>
+            <p class="report-note">We'll also send one follow-up with offers if you're interested. Unsubscribe anytime.</p>
+          </form>
+
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+
+        <div class="footer-divider"></div>
+
+        <a href="./" class="footer-logo-link" aria-label="Pinxit — home">
+          <img src="images/footer-logo.svg" alt="Pinxit" class="footer-logo" loading="lazy" />
+        </a>
+
+        <nav class="footer-nav">
+          <a href="./">Home</a>
+          <a href="#">Portfolio</a>
+          <a href="#">About Us</a>
+          <a href="#">How it works</a>
+          <a href="#">Career</a>
+          <a href="#">Awards</a>
+          <a href="#">Testimonials</a>
+          <a href="./#contact">Contact Us</a>
+        </nav>
+
+        <p class="footer-tagline">Premium WordPress design and development for brands that want to stop looking like a template.</p>
+
+        <p class="footer-copy">&copy; <span id="footer-year">2026</span> Pinxit. All rights reserved.</p>
+
+      </div>
+
+      <div class="footer-giant" aria-hidden="true">
+        <svg viewBox="0 0 1713 204" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M54.997 5.69918H106.574C134.215 5.69918 161.856 15.1028 161.856 49.0128C161.856 79.5034 139.345 106.005 90.9017 106.005H68.9599L51.5775 166.701C49.5827 172.97 48.7279 178.384 48.7279 182.373C48.7279 192.632 55.8518 196.051 74.3741 196.051L73.2343 199.471H0L0.854875 196.051C15.9577 196.051 22.7967 192.632 26.7861 177.814L67.8201 34.48C70.0998 26.2162 71.2396 21.6568 71.2396 18.5223C71.2396 10.5435 65.2555 9.11867 53.8571 9.11867L54.997 5.69918ZM69.8148 102.585H87.1973C124.527 102.585 139.06 74.3741 139.06 43.8836C139.06 15.3878 122.247 9.11867 103.725 9.11867H96.6009L69.8148 102.585Z" fill="white" fill-opacity="0.04"/>
+<path d="M205.243 199.471H139.418L140.273 196.051C155.376 196.051 161.645 193.772 165.919 178.954L207.238 34.48C209.518 26.2162 210.658 21.6568 210.658 18.5223C210.658 10.5435 204.958 9.11867 193.275 9.11867L194.415 5.69918H254.826L253.686 9.11867C237.159 9.11867 235.164 12.5382 230.035 30.2056L189.286 172.97C187.861 178.384 187.006 182.373 187.006 185.223C187.006 193.202 192.135 196.051 206.383 196.051L205.243 199.471Z" fill="white" fill-opacity="0.04"/>
+<path d="M375.533 9.11867L376.673 5.69918H431.955L430.815 9.11867C417.137 9.11867 410.583 12.8231 403.744 35.9048L356.726 200.041H343.617L304.578 41.319L270.098 161.856C267.819 170.12 266.394 176.674 266.394 181.518C266.394 194.342 276.937 196.051 291.47 196.051L290.615 199.471H232.484L233.624 196.051C251.006 196.051 256.705 192.632 264.684 164.991L302.583 33.0552V32.7702C297.169 10.5435 292.325 9.11867 281.212 9.11867L282.351 5.69918H318.541L359.575 174.11L397.76 41.034C400.039 33.6251 401.179 27.9259 401.179 23.6515C401.179 10.5435 391.205 9.11867 375.533 9.11867Z" fill="white" fill-opacity="0.04"/>
+<path d="M535.615 9.11867L536.47 5.69918H594.316L593.461 9.11867C584.343 9.11867 578.359 12.5382 556.417 36.4747L501.99 96.031L521.652 166.986C528.776 190.637 531.91 196.051 539.889 196.051L538.749 199.471H481.188L482.328 196.051C498.285 196.051 503.984 193.487 503.984 185.223C503.984 181.803 502.845 176.959 501.135 170.975L485.177 114.268L437.019 166.986C429.325 175.534 425.336 181.803 425.336 186.363C425.336 193.202 432.46 196.051 450.127 196.051L449.272 199.471H391.426L392.281 196.051C401.399 196.051 407.384 192.632 429.325 168.695L483.752 109.139L464.09 38.1844C456.966 14.5329 453.832 9.11867 445.853 9.11867L446.993 5.69918H504.554L503.414 9.11867C487.457 9.11867 481.758 11.6833 481.758 19.9471C481.758 23.3666 482.897 28.2109 484.607 34.195L500.565 90.9017L548.723 38.1844C556.417 29.6357 560.406 23.3666 560.406 18.8073C560.406 11.9682 553.282 9.11867 535.615 9.11867Z" fill="white" fill-opacity="0.04"/>
+<path d="M622.663 199.471H556.838L557.692 196.051C572.795 196.051 579.064 193.772 583.339 178.954L624.658 34.48C626.937 26.2162 628.077 21.6568 628.077 18.5223C628.077 10.5435 622.378 9.11867 610.695 9.11867L611.834 5.69918H672.246L671.106 9.11867C654.578 9.11867 652.584 12.5382 647.454 30.2056L606.705 172.97C605.28 178.384 604.426 182.373 604.426 185.223C604.426 193.202 609.555 196.051 623.803 196.051L622.663 199.471Z" fill="white" fill-opacity="0.04"/>
+<path d="M831.991 0H834.271L820.308 57.5616H817.174C818.313 49.2978 819.168 42.1738 819.168 36.4747C819.168 16.8125 810.905 9.11867 789.818 9.11867H773.575L728.267 170.69C727.127 174.964 726.272 178.669 726.272 181.803C726.272 192.632 734.251 196.051 749.069 196.051L747.929 199.471H672.7L673.84 196.051C694.642 196.051 700.341 192.062 706.04 172.4L751.918 9.11867H739.38C709.744 9.11867 699.486 20.802 682.103 57.5616H679.254L698.061 0H700.341C699.771 4.8443 701.766 5.69918 708.605 5.69918H820.593C827.432 5.69918 829.997 4.8443 831.991 0Z" fill="white" fill-opacity="0.04"/>
+<path d="M915.54 203.46C883.34 203.46 871.941 191.777 865.672 191.777C861.968 191.777 859.118 194.342 855.414 200.896H853.419L873.366 131.651H876.216C868.237 184.083 886.189 200.041 914.685 200.041C938.906 200.041 950.59 181.803 950.59 164.136C950.59 147.038 942.611 135.925 930.073 121.107L912.12 100.305C897.872 83.7778 889.894 70.0998 889.894 51.2925C889.894 22.5117 909.271 1.70976 944.321 1.70976C974.811 1.70976 986.779 13.393 993.333 13.393C997.323 13.393 1000.46 9.97355 1003.88 4.27437H1006.16L988.204 66.1103H985.07C991.909 18.2373 971.677 5.12925 945.176 5.12925C921.239 5.12925 909.271 23.3666 909.271 41.034C909.271 58.1315 917.82 68.9599 930.358 83.7778L948.31 104.58C962.273 121.107 969.967 135.07 969.967 153.878C969.967 182.658 950.59 203.46 915.54 203.46Z" fill="white" fill-opacity="0.04"/>
+<path d="M1167.32 0H1169.6L1155.64 57.5616H1152.5C1153.64 49.2978 1154.5 42.1738 1154.5 36.4747C1154.5 16.8125 1146.23 9.11867 1125.14 9.11867H1108.9L1063.59 170.69C1062.45 174.964 1061.6 178.669 1061.6 181.803C1061.6 192.632 1069.58 196.051 1084.4 196.051L1083.26 199.471H1008.03L1009.17 196.051C1029.97 196.051 1035.67 192.062 1041.37 172.4L1087.25 9.11867H1074.71C1045.07 9.11867 1034.81 20.802 1017.43 57.5616H1014.58L1033.39 0H1035.67C1035.1 4.8443 1037.09 5.69918 1043.93 5.69918H1155.92C1162.76 5.69918 1165.32 4.8443 1167.32 0Z" fill="white" fill-opacity="0.04"/>
+<path d="M1210.71 203.46C1184.49 203.46 1159.13 190.352 1159.13 154.732C1159.13 145.614 1160.84 134.5 1165.12 118.828L1189.91 32.4853C1191.33 27.9259 1192.76 21.9418 1192.76 17.9524C1192.76 11.1134 1189.05 9.11867 1182.21 9.11867L1183.64 5.69918H1240.06L1238.64 9.11867C1220.4 9.11867 1218.4 12.2532 1213.27 31.3454L1187.63 123.102C1183.64 136.78 1181.93 146.184 1181.93 154.162C1181.93 180.094 1198.17 191.207 1220.11 191.207C1246.04 191.207 1259.72 171.83 1269.7 136.21L1297.62 36.4747C1299.62 29.9206 1300.47 25.3613 1300.47 21.6568C1300.47 11.3983 1293.06 9.11867 1278.25 9.11867L1279.67 5.69918H1324.98L1323.84 9.11867C1312.73 9.11867 1309.31 11.9682 1302.47 36.4747L1274.26 137.065C1263.43 176.104 1251.17 203.46 1210.71 203.46Z" fill="white" fill-opacity="0.04"/>
+<path d="M1356.25 199.471H1288.71L1289.57 196.051C1304.67 196.051 1310.94 193.772 1315.21 178.954L1356.53 34.48C1358.81 26.2162 1359.95 21.6568 1359.95 18.5223C1359.95 10.5435 1353.97 9.11867 1342.57 9.11867L1343.71 5.69918H1390.44C1427.2 5.69918 1462.54 30.7755 1462.54 80.9282C1462.54 131.366 1430.05 199.471 1356.25 199.471ZM1358.81 195.766C1410.11 195.766 1436.89 132.506 1436.89 80.9282C1436.89 26.7861 1413.52 9.11867 1390.73 9.11867H1385.31L1339.44 169.265C1338.01 173.825 1337.44 177.814 1337.44 180.949C1337.44 191.777 1344.85 195.766 1358.81 195.766Z" fill="white" fill-opacity="0.04"/>
+<path d="M1518.17 199.471H1452.34L1453.2 196.051C1468.3 196.051 1474.57 193.772 1478.84 178.954L1520.16 34.48C1522.44 26.2162 1523.58 21.6568 1523.58 18.5223C1523.58 10.5435 1517.88 9.11867 1506.2 9.11867L1507.34 5.69918H1567.75L1566.61 9.11867C1550.08 9.11867 1548.09 12.5382 1542.96 30.2056L1502.21 172.97C1500.78 178.384 1499.93 182.373 1499.93 185.223C1499.93 193.202 1505.06 196.051 1519.31 196.051L1518.17 199.471Z" fill="white" fill-opacity="0.04"/>
+<path d="M1616.77 203.46C1590.27 203.46 1559.78 189.782 1559.78 137.635C1559.78 80.6432 1598.24 1.70976 1655.81 1.70976C1682.59 1.70976 1712.8 15.3878 1712.8 67.5351C1712.8 124.527 1674.33 203.46 1616.77 203.46ZM1614.77 200.041C1662.36 200.041 1688.86 107.714 1688.86 54.997C1688.86 14.8178 1674.33 5.12925 1658.09 5.12925C1610.21 5.12925 1584 97.7407 1584 150.173C1584 190.352 1598.53 200.041 1614.77 200.041Z" fill="white" fill-opacity="0.04"/>
+</svg>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/audit.js"></script>
+</body>
+</html>

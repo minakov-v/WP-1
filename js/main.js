@@ -253,8 +253,13 @@ if (animOn) {
       lines[lines.length - 1].push(w.textContent);
     });
 
+    // [data-muted] names a word to keep greyed out — rebuilding from plain
+    // text would otherwise drop the span around it
+    const muted = el.dataset.muted;
+    const mute = (t) => (muted ? t.replace(muted, '<span class="is-muted">' + muted + '</span>') : t);
+
     el.innerHTML = lines
-      .map((words) => '<span class="anim-line"><span>' + words.join(' ') + '</span></span>')
+      .map((words) => '<span class="anim-line"><span>' + mute(words.join(' ')) + '</span></span>')
       // joined with a space so textContent still reads as a sentence —
       // the line boxes are blocks, so it renders nothing
       .join(' ');
@@ -308,7 +313,7 @@ if (animOn) {
   intro
     .to('.hero-subtitle', { opacity: 1, y: 0, onComplete() { markIn(this.targets()[0]); } }, 0.35)
     // opacity only: see the note in the stylesheet about transforms and sticky
-    .to('.hero-cards', { opacity: 1, duration: 1.1, onComplete() { markIn(this.targets()[0]); } }, 0.55);
+    .to('.hero-cards, .audit-hero-form', { opacity: 1, duration: 1.1, onComplete() { markIn(this.targets()[0]); } }, 0.55);
 
   // --- generic scroll reveals -------------------------------------------
   // Each entry is [container, item selector]. A null item selector reveals
@@ -346,6 +351,18 @@ if (animOn) {
       start: 'top 88%',
       once: true,
       onEnter: () => reveal(targets, itemSel ? 0.1 : 0),
+    });
+  });
+
+  // Markup-driven reveals: [data-reveal] brings itself in,
+  // [data-reveal="group"] cascades its [data-reveal-item] children.
+  document.querySelectorAll('[data-reveal]').forEach((el) => {
+    const items = el.querySelectorAll('[data-reveal-item]');
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => reveal(items.length ? items : el, items.length ? 0.1 : 0),
     });
   });
 
